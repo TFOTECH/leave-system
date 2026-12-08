@@ -28,7 +28,6 @@
       text-align: center;
       box-sizing: border-box;
     }
-    /* แถวที่ 1: หัวข้อ */
     h2 {
       margin-top: 0;
       font-size: 24px;
@@ -39,7 +38,6 @@
       margin-bottom: 22px;
       line-height: 1.35;
     }
-    /* กล่องแสดงผล แถวที่ 2 - 6 */
     .info-box {
       background: #f8fafc;
       border: 1px dashed #cbd5e1;
@@ -61,7 +59,6 @@
     .row-item:last-child {
       border-bottom: none;
     }
-    /* แถวที่ 2: ชื่อพนักงาน */
     .row-name {
       color: #0284c7;
       font-weight: 700;
@@ -69,7 +66,6 @@
       justify-content: center;
       text-align: center;
     }
-    /* แถวที่ 3: แผนก */
     .row-dept {
       color: #475569;
       font-weight: 600;
@@ -94,7 +90,6 @@
       font-weight: 700;
       white-space: nowrap;
     }
-    /* แถวที่ 6: ยอดรวมคงเหลือทั้งหมด */
     .row-total {
       background: #ecfdf5;
       border: 1px solid #a7f3d0;
@@ -130,7 +125,6 @@
       text-align: center;
       line-height: 1.5;
     }
-    /* ปุ่มปิดหน้าต่างด้านล่างสุด */
     button.close-btn {
       width: 100%;
       padding: 14px;
@@ -156,21 +150,18 @@
 </head>
 <body>
   <div class="card">
-    <!-- แถวที่ 1 (หัวข้อ) -->
     <h2>เช็คยอดค่ารักษาพยาบาลประจำปี</h2>
 
-    <!-- กล่องแสดงผล แถวที่ 2 - 6 -->
     <div class="info-box" id="resultBox">
       <div class="loading-text">🔍 กำลังตรวจสอบข้อมูลจากระบบ...</div>
     </div>
 
-    <!-- ล่างสุด: ปุ่มปิดหน้าต่าง -->
     <button type="button" class="close-btn" onclick="closeWindow()">ปิดหน้าต่าง</button>
   </div>
 
   <script>
-    // ⚠️ เปลี่ยนเป็น LIFF ID ของหน้าเช็คยอดค่ารักษาพยาบาล (และ URL ของ Google Apps Script ที่ใช้งาน)
-    const LIFF_ID = "https://liff.line.me/2011288511-v8VuVHUU";
+    const LIFF_ID = "2011288511-v8VuVHUU";
+    // ⚠️ เปลี่ยนเป็น Web App URL ของ LINE_Bot_Router (ที่ Deploy ล่าสุดแล้ว)
     const GAS_URL = "https://script.google.com/macros/s/AKfycbxmpB3o0vTZwsFocnEe5VWDydWpmkTXN3H665SDPIvjF1IegvYl0s4dNiNTyMWfZE6J_Q/exec";
 
     function formatBaht(value) {
@@ -190,22 +181,76 @@
       const fullName = (data.name || "-").trim();
       const dept = (data.department && String(data.department).trim() !== "") ? String(data.department).trim() : "-";
 
-      // แถวที่ 4: ค่ารักษาพยาบาลคงเหลือ (คอลัมน์ C + D + E)
-      // แถวที่ 5: ค่าทันตกรรมคงเหลือ (คอลัมน์ F)
-      // แถวที่ 6: ยอดรวมคงเหลือทั้งหมด (คอลัมน์ H)
-      const medBalanceText = formatBaht(data.medicalBalance);
-      const dentalBalanceText = formatBaht(data.dentalBalance);
-      const totalBalanceText = formatBaht(data.totalBalance);
-
       box.innerHTML = `
         <div class="row-item row-name">คุณ ${fullName}</div>
         <div class="row-item row-dept">แผนก : ${dept}</div>
         <div class="row-item">
           <span class="label">ค่ารักษาพยาบาลคงเหลือ :</span>
-          <span class="val-med">${medBalanceText}</span>
+          <span class="val-med">${formatBaht(data.medicalBalance)}</span>
         </div>
         <div class="row-item">
           <span class="label">ค่าทันตกรรมคงเหลือ :</span>
-          <span class="val-dental">${dentalBalanceText}</span>
+          <span class="val-dental">${formatBaht(data.dentalBalance)}</span>
         </div>
-        <div class="row-item
+        <div class="row-item row-total">
+          <span class="label">ยอดรวมคงเหลือทั้งหมด :</span>
+          <span class="val-total">${formatBaht(data.totalBalance)}</span>
+        </div>
+      `;
+    }
+
+    function renderError(message) {
+      const box = document.getElementById("resultBox");
+      box.innerHTML = `<div class="error-box">${message}</div>`;
+    }
+
+    window.onload = async function () {
+      try {
+        await liff.init({ liffId: LIFF_ID });
+
+        if (!liff.isLoggedIn()) {
+          liff.login();
+          return;
+        }
+
+        const profile = await liff.getProfile();
+        const lineUserId = profile.userId;
+
+        const response = await fetch(GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "getMedicalBalance",
+            lineId: lineUserId
+          })
+        });
+
+        const text = await response.text();
+        let res;
+        try {
+          res = JSON.parse(text);
+        } catch (e) {
+          renderError("❌ ไม่สามารถอ่านข้อมูลจากระบบได้ กรุณาตรวจสอบการตั้งค่าสิทธิ์ Google Apps Script (Anyone)");
+          return;
+        }
+
+        if (res.status === "success") {
+          renderResult(res);
+        } else {
+          renderError(`❌ ${res.message || "ไม่พบข้อมูลสิทธิ์ค่ารักษาพยาบาลของคุณ"}`);
+        }
+      } catch (err) {
+        renderError(`❌ เกิดข้อผิดพลาดในการเชื่อมต่อ LIFF: ${err.message}`);
+      }
+    };
+
+    function closeWindow() {
+      if (typeof liff !== "undefined" && liff.isInClient()) {
+        liff.closeWindow();
+      } else {
+        window.close();
+      }
+    }
+  </script>
+</body>
+</html>
