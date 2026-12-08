@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>เช็คยอดค่ารักษาพยาบาลประจำปี</title>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #dcfce7 100%);
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .card {
+      background-color: #ffffff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 20px;
+      padding: 32px 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      text-align: center;
+      box-sizing: border-box;
+    }
+    /* แถวที่ 1: หัวข้อ */
+    h2 {
+      margin-top: 0;
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #0284c7, #059669);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 22px;
+      line-height: 1.35;
+    }
+    /* กล่องแสดงผล แถวที่ 2 - 6 */
+    .info-box {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 18px 16px;
+      margin-bottom: 22px;
+      text-align: left;
+    }
+    .row-item {
+      padding: 9px 4px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 16px;
+      line-height: 1.45;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .row-item:last-child {
+      border-bottom: none;
+    }
+    /* แถวที่ 2: ชื่อพนักงาน */
+    .row-name {
+      color: #0284c7;
+      font-weight: 700;
+      font-size: 17px;
+      justify-content: center;
+      text-align: center;
+    }
+    /* แถวที่ 3: แผนก */
+    .row-dept {
+      color: #475569;
+      font-weight: 600;
+      font-size: 15px;
+      justify-content: center;
+      text-align: center;
+      padding-bottom: 12px;
+      margin-bottom: 4px;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+    .label {
+      color: #334155;
+      font-weight: 600;
+    }
+    .val-med {
+      color: #0284c7;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .val-dental {
+      color: #059669;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    /* แถวที่ 6: ยอดรวมคงเหลือทั้งหมด */
+    .row-total {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      border-bottom: none !important;
+    }
+    .row-total .label {
+      color: #065f46;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .val-total {
+      color: #059669;
+      font-weight: 700;
+      font-size: 18px;
+      white-space: nowrap;
+    }
+    .loading-text {
+      text-align: center;
+      color: #0284c7;
+      font-weight: 600;
+      padding: 20px 0;
+    }
+    .error-box {
+      background: #fef2f2;
+      color: #dc2626;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.5;
+    }
+    /* ปุ่มปิดหน้าต่างด้านล่างสุด */
+    button.close-btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 17px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: 'Sarabun', sans-serif;
+      font-weight: 600;
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.22);
+      transition: 0.25s;
+    }
+    button.close-btn:hover {
+      opacity: 0.94;
+      transform: translateY(-1px);
+    }
+    button.close-btn:active {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- แถวที่ 1 (หัวข้อ) -->
+    <h2>เช็คยอดค่ารักษาพยาบาลประจำปี</h2>
+
+    <!-- กล่องแสดงผล แถวที่ 2 - 6 -->
+    <div class="info-box" id="resultBox">
+      <div class="loading-text">🔍 กำลังตรวจสอบข้อมูลจากระบบ...</div>
+    </div>
+
+    <!-- ล่างสุด: ปุ่มปิดหน้าต่าง -->
+    <button type="button" class="close-btn" onclick="closeWindow()">ปิดหน้าต่าง</button>
+  </div>
+
+  <script>
+    // ⚠️ เปลี่ยนเป็น LIFF ID ของหน้าเช็คยอดค่ารักษาพยาบาล (และ URL ของ Google Apps Script ที่ใช้งาน)
+    const LIFF_ID = "ใส่_LIFF_ID_ของคุณที่นี่";
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbxmpB3o0vTZwsFocnEe5VWDydWpmkTXN3H665SDPIvjF1IegvYl0s4dNiNTyMWfZE6J_Q/exec";
+
+    function formatBaht(value) {
+      if (value === null || value === undefined || value === "" || value === "-") {
+        return "0 บาท";
+      }
+      const cleaned = Number(String(value).replace(/,/g, "").trim());
+      if (isNaN(cleaned)) return "0 บาท";
+      const formatted = Number.isInteger(cleaned)
+        ? cleaned.toLocaleString("en-US")
+        : cleaned.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `${formatted} บาท`;
+    }
+
+    function renderResult(data) {
+      const box = document.getElementById("resultBox");
+      const fullName = (data.name || "-").trim();
+      const dept = (data.department && String(data.department).trim() !== "") ? String(data.department).trim() : "-";
+
+      // แถวที่ 4: ค่ารักษาพยาบาลคงเหลือ (คอลัมน์ C + D + E)
+      // แถวที่ 5: ค่าทันตกรรมคงเหลือ (คอลัมน์ F)
+      // แถวที่ 6: ยอดรวมคงเหลือทั้งหมด (คอลัมน์ H)
+      const medBalanceText = formatBaht(data.medicalBalance);
+      const dentalBalanceText = formatBaht(data.dentalBalance);
+      const totalBalanceText = formatBaht(data.totalBalance);
+
+      box.innerHTML = `
+        <div class="row-item row-name">คุณ ${fullName}</div>
+        <div class="row-item row-dept">แผนก : ${dept}</div>
+        <div class="row-item">
+          <span class="label">ค่ารักษาพยาบาลคงเหลือ :</span>
+          <span class="val-med">${medBalanceText}</span>
+        </div>
+        <div class="row-item">
+          <span class="label">ค่าทันตกรรมคงเหลือ :</span>
+          <span class="val-dental">${dentalBalanceText}</span>
+        </div>
+        <div class="row-item
