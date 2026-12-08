@@ -213,23 +213,25 @@
         }
 
         const profile = await liff.getProfile();
-        const lineUserId = profile.userId;
+        const lineUserId = encodeURIComponent(profile.userId);
 
-        const response = await fetch(GAS_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "getMedicalBalance",
-            lineId: lineUserId
-          })
+        const url = `${GAS_URL}?action=getMedicalBalance&lineId=${lineUserId}&_t=${Date.now()}`;
+        const response = await fetch(url, {
+          method: "GET",
+          redirect: "follow"
         });
+
+        if (!response.ok) {
+          renderError(`❌ การเชื่อมต่อเซิร์ฟเวอร์มีปัญหา (HTTP ${response.status})`);
+          return;
+        }
 
         const text = await response.text();
         let res;
         try {
           res = JSON.parse(text);
         } catch (e) {
-          renderError("❌ ไม่สามารถอ่านข้อมูลจากระบบได้ กรุณาตรวจสอบการตั้งค่าสิทธิ์ Google Apps Script (Anyone)");
+          renderError("❌ ไม่สามารถอ่านข้อมูล JSON จากระบบได้ กรุณาตรวจสอบสิทธิ์ Web App (Who has access: Anyone)");
           return;
         }
 
@@ -239,7 +241,8 @@
           renderError(`❌ ${res.message || "ไม่พบข้อมูลสิทธิ์ค่ารักษาพยาบาลของคุณ"}`);
         }
       } catch (err) {
-        renderError(`❌ เกิดข้อผิดพลาดในการเชื่อมต่อ LIFF: ${err.message}`);
+        const detail = err && err.message ? err.message : String(err);
+        renderError(`❌ เกิดข้อผิดพลาดในการเชื่อมต่อ<br>LIFF: ${detail}`);
       }
     };
 
