@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ผลคะแนนเกรดตัดโบนัสประจำปี</title>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #dcfce7 100%);
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 18px;
+      box-sizing: border-box;
+    }
+    .card {
+      background-color: #ffffff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 20px;
+      padding: 28px 22px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      box-sizing: border-box;
+    }
+    h2 {
+      margin: 0 0 18px 0;
+      font-size: 22px;
+      font-weight: 700;
+      text-align: center;
+      background: linear-gradient(90deg, #0284c7, #059669);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .emp-header {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .emp-name {
+      color: #0284c7;
+      font-weight: 700;
+      font-size: 17px;
+    }
+    .emp-sub {
+      color: #475569;
+      font-size: 14px;
+      margin-top: 3px;
+      font-weight: 600;
+    }
+    .grade-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .stat-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+    .section-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0284c7;
+      margin-bottom: 8px;
+    }
+    .row-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+      color: #334155;
+    }
+    .row-line:last-child {
+      border-bottom: none;
+    }
+    .row-line strong {
+      color: #0f172a;
+    }
+    .total-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed #6ee7b7;
+    }
+    .total-label {
+      font-size: 16px;
+      font-weight: 700;
+      color: #065f46;
+    }
+    .total-amount {
+      font-size: 20px;
+      font-weight: 700;
+      color: #059669;
+    }
+    .loading-text {
+      text-align: center;
+      color: #0284c7;
+      font-weight: 600;
+      padding: 24px 0;
+    }
+    .error-box {
+      background: #fef2f2;
+      color: #dc2626;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    button.close-btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 17px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: 'Sarabun', sans-serif;
+      font-weight: 600;
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.22);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>ผลคะแนนเกรดตัดโบนัสประจำปี</h2>
+    <div id="contentArea">
+      <div class="loading-text">🔍 กำลังตรวจสอบข้อมูลโบนัสของคุณ...</div>
+    </div>
+    <button type="button" class="close-btn" onclick="closeWindow()">ปิดหน้าต่าง</button>
+  </div>
+
+  <script>
+    const LIFF_ID = "ใส่_LIFF_ID_โบนัส_ที่นี่";
+    const GAS_URL = "ใส่_WEB_APP_URL_ของ_LINE_Bot_Router_ที่นี่";
+
+    function fmtMoney(num) {
+      const val = Number(num) || 0;
+      return val.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + " บาท";
+    }
+
+    function renderBonus(d) {
+      document.getElementById("contentArea").innerHTML = `
+        <div class="emp-header">
+          <div class="emp-name">คุณ ${d.name || "-"}</div>
+          <div class="emp-sub">รหัส: ${d.code || "-"} | แผนก: ${d.department || "-"}</div>
+        </div>
+
+        <div class="grade-grid">
+          <div class="stat-box">
+            <div class="stat-label">Score</div>
+            <div class="stat-val">${d.score}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Grade</div>
+            <div class="stat-val" style="color:#0284c7;">${d.grade}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Rate</div>
+            <div class="stat-val" style="color:#059669;">${d.rate}</div>
+          </div>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">ฐานรายได้คำนวณ</div>
+          <div class="row-line"><span>Salary</span><strong>${fmtMoney(d.salary)}</strong></div>
+          <div class="row-line"><span>Cost of living</span><strong>${fmtMoney(d.costOfLiving)}</strong></div>
+          <div class="row-line"><span>Home Rent</span><strong>${fmtMoney(d.homeRent)}</strong></div>
+          <div class="row-line"><span>Total Salary</span><strong>${fmtMoney(d.totalSalary)}</strong></div>
+        </div>
+
+        <div class="total-box">
+          <div class="section-title" style="color:#065f46;">รายละเอียดโบนัส</div>
+          <div class="row-line"><span>Bonus</span><strong>${fmtMoney(d.bonus)}</strong></div>
+          <div class="row-line"><span>Plus Money 1</span><strong>${fmtMoney(d.plusMoney1)}</strong></div>
+          <div class="row-line"><span>Plus Money 2</span><strong>${fmtMoney(d.plusMoney2)}</strong></div>
+          <div class="total-row">
+            <span class="total-label">ยอดโบนัสทั้งหมด</span>
+            <span class="total-amount">${fmtMoney(d.totalBonus)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderError(msg) {
+      document.getElementById("contentArea").innerHTML = `<div class="error-box">❌ ${msg}</div>`;
+    }
+
+    window.onload = async function () {
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        if (!liff.isLoggedIn()) {
+          liff.login();
+          return;
+        }
+        const profile = await liff.getProfile();
+        const uid = encodeURIComponent(profile.userId);
+        const res = await fetch(`${GAS_URL}?action=getBonusInfo&lineId=${uid}&_t=${Date.now()}`, {
+          method: "GET",
+          redirect: "follow"
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          renderBonus(data);
+        } else {
+          renderError(data.message || "ไม่พบข้อมูลโบนัส");
+        }
+      } catch (err) {
+        renderError("เกิดข้อผิดพลาดในการเชื่อมต่อ: " + (err && err.message ? err.message : err));
+      }
+    };
+
+    function closeWindow() {
+      if (typeof liff !== "undefined" && liff.isInClient()) {
+        liff.closeWindow();
+      } else {
+        window.close();
+      }
+    }
+  </script>
+</body>
+</html>
