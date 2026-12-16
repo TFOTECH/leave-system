@@ -186,7 +186,8 @@
       document.getElementById("contentArea").innerHTML = `
         <div class="emp-header">
           <div class="emp-name">คุณ ${d.name || "-"}</div>
-          <div class="emp-sub">รหัส: ${d.code || "-"} | แผนก: ${d.department || "-"}</div>
+          <div class="emp-sub">รหัส: ${d.code || "-"}</div>
+          <div class="emp-sub">แผนก: ${d.department || "-"}</div>
         </div>
 
         <div class="grade-grid">
@@ -206,17 +207,17 @@
 
         <div class="section-box">
           <div class="section-title">ฐานรายได้คำนวณ</div>
-          <div class="row-line"><span>Salary</span><strong>${fmtMoney(d.salary)}</strong></div>
-          <div class="row-line"><span>Cost of living</span><strong>${fmtMoney(d.costOfLiving)}</strong></div>
-          <div class="row-line"><span>Home Rent</span><strong>${fmtMoney(d.homeRent)}</strong></div>
-          <div class="row-line"><span>Total Salary</span><strong>${fmtMoney(d.totalSalary)}</strong></div>
+          <div class="row-line"><span>เงินเดือน</span><strong>${fmtMoney(d.salary)}</strong></div>
+          <div class="row-line"><span>ค่าครองชีพ</span><strong>${fmtMoney(d.costOfLiving)}</strong></div>
+          <div class="row-line"><span>ค่าเช่า้บาน</span><strong>${fmtMoney(d.homeRent)}</strong></div>
+          <div class="row-line"><span>ยอดรวม</span><strong>${fmtMoney(d.totalSalary)}</strong></div>
         </div>
 
         <div class="total-box">
           <div class="section-title" style="color:#065f46;">รายละเอียดโบนัส</div>
-          <div class="row-line"><span>Bonus</span><strong>${fmtMoney(d.bonus)}</strong></div>
-          <div class="row-line"><span>Plus Money 1</span><strong>${fmtMoney(d.plusMoney1)}</strong></div>
-          <div class="row-line"><span>Plus Money 2</span><strong>${fmtMoney(d.plusMoney2)}</strong></div>
+          <div class="row-line"><span>เงินโบนัส</span><strong>${fmtMoney(d.bonus)}</strong></div>
+          <div class="row-line"><span>เงินบวก 1</span><strong>${fmtMoney(d.plusMoney1)}</strong></div>
+          <div class="row-line"><span>เงินบวก 2</span><strong>${fmtMoney(d.plusMoney2)}</strong></div>
           <div class="total-row">
             <span class="total-label">ยอดโบนัสทั้งหมด</span>
             <span class="total-amount">${fmtMoney(d.totalBonus)}</span>
